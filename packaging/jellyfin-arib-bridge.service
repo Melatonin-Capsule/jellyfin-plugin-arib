@@ -1,0 +1,25 @@
+[Unit]
+Description=ARIB bitmap subtitle bridge for Jellyfin
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+DynamicUser=yes
+EnvironmentFile=-/etc/jellyfin-arib/bridge.env
+ExecStart=/usr/bin/python3 -B /opt/jellyfin-arib/bridge_server.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=384M
+TasksMax=64
+TimeoutStopSec=5
+
+[Install]
+WantedBy=multi-user.target

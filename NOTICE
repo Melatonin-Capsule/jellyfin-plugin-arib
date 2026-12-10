@@ -1,0 +1,28 @@
+ARIB Subtitles for Jellyfin
+Copyright (C) 2026 Melatonin-Capsule and contributors
+
+本プロジェクトのコードは GPL version 2 またはそれ以降のバージョンで提供します。
+全文は LICENSE を参照してください。
+
+外部コンポーネント:
+
+FFmpeg 6.0.1 + libaribcaption backport
+  Copyright (c) FFmpeg contributors
+  LGPL-2.1-or-later for the configuration used here.
+  See licenses/FFmpeg-LGPL-2.1.txt and licenses/FFmpeg-LICENSE.md.
+  The full corresponding FFmpeg source and applied modifications are included
+  with the release source archive.
+
+libaribcaption 1.1.2
+  Copyright (c) xqq and contributors
+  MIT license; see licenses/libaribcaption-MIT.txt.
+  Corresponding source is included with the release source archive.
+
+Jellyfin
+  Copyright (c) Jellyfin contributors
+  Server API assemblies are provided by the user's Jellyfin installation;
+  they are not bundled in the plugin ZIP.
+
+FreeType / fontconfig / C++ runtime / fonts
+  Provided by the operating system and not bundled here.
+  Portions of the rendering depend on the work of the FreeType Team.

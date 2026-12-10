@@ -1,0 +1,27 @@
+<!DOCTYPE html><html><head><title>ARIB Subtitles</title></head><body>
+<div id="aribConfigPage" data-role="page" class="page type-interior pluginConfigurationPage"><div data-role="content"><div class="content-primary">
+<form id="aribForm"><h2>ARIB 字幕</h2>
+<p>ライブの ARIB 字幕を DVB ビットマップ字幕へ変換します。端末によっては字幕表示時に Jellyfin が映像をトランスコードします。録画には SRT/ASS ファイルを追加し、元の TS は変更しません。</p>
+<label class="checkboxContainer"><input is="emby-checkbox" id="aribLive" type="checkbox"><span>ライブ字幕ブリッジを有効にする</span></label>
+<div class="inputContainer"><label class="inputLabel" for="aribBridge">ブリッジ URL（Jellyfin サーバーから接続できる HTTP URL）</label><input is="emby-input" id="aribBridge" type="url" required></div>
+<div class="inputContainer"><label class="inputLabel" for="aribMappings">チャンネル対応表（JSON 配列）</label><textarea is="emby-textarea" id="aribMappings" rows="8"></textarea><div class="fieldDescription">tools/map_channels.py で作成できます。ItemId は Jellyfin のチャンネル ID、ServiceId は Mirakurun の複合サービス ID です。</div></div>
+<label class="checkboxContainer"><input is="emby-checkbox" id="aribRecordings" type="checkbox"><span>録画字幕を1時間ごとに抽出する</span></label>
+<div class="inputContainer"><label class="inputLabel" for="aribRoot">録画フォルダー（Jellyfin から見えるパス）</label><input is="emby-input" id="aribRoot" type="text" required></div>
+<div class="inputContainer"><label class="inputLabel" for="aribMaximum">1回に処理する録画数</label><input is="emby-input" id="aribMaximum" type="number" min="1" max="100" required></div>
+<p id="aribChannelCount"></p><p>「スケジュールされたタスク」から「録画から ARIB 字幕を抽出」を手動実行できます。生放送の字幕制作による遅延はそのまま残ります。音声認識による字幕生成は行いません。</p>
+<button is="emby-button" type="submit" class="raised button-submit block"><span>保存</span></button></form>
+</div></div>
+<script>
+const aribId='a7041b58-120e-459f-ad54-f9e63708c70b';
+document.querySelector('#aribConfigPage').addEventListener('pageshow',async function(){
+ Dashboard.showLoadingMsg();try{const c=await ApiClient.getPluginConfiguration(aribId);document.querySelector('#aribLive').checked=c.LiveEnabled;document.querySelector('#aribBridge').value=c.BridgeUrl;document.querySelector('#aribRecordings').checked=c.RecordingExtractionEnabled;document.querySelector('#aribRoot').value=c.RecordingRoot;document.querySelector('#aribMaximum').value=c.MaximumFilesPerRun;document.querySelector('#aribMappings').value=JSON.stringify(c.ChannelMappings||[],null,2);document.querySelector('#aribChannelCount').textContent='登録チャンネル数: '+(c.ChannelMappings||[]).length;}finally{Dashboard.hideLoadingMsg();}
+});
+document.querySelector('#aribForm').addEventListener('submit',async function(e){
+ e.preventDefault();Dashboard.showLoadingMsg();try{
+  const mappings=JSON.parse(document.querySelector('#aribMappings').value||'[]');
+  if(!Array.isArray(mappings))throw new Error('対応表は JSON 配列で指定してください。');
+  const ids=new Set();for(const m of mappings){if(typeof m.ItemId!=='string'||!Number.isSafeInteger(m.ServiceId)||m.ServiceId<=0)throw new Error('ItemId と正の整数 ServiceId が必要です。');m.ItemId=m.ItemId.replace(/-/g,'').toLowerCase();if(!/^[0-9a-f]{32}$/.test(m.ItemId)||ids.has(m.ItemId))throw new Error('ItemId が不正、または重複しています。');ids.add(m.ItemId);}
+  const c=await ApiClient.getPluginConfiguration(aribId);c.LiveEnabled=document.querySelector('#aribLive').checked;c.BridgeUrl=document.querySelector('#aribBridge').value.replace(/\/$/,'');c.RecordingExtractionEnabled=document.querySelector('#aribRecordings').checked;c.RecordingRoot=document.querySelector('#aribRoot').value;c.MaximumFilesPerRun=Number(document.querySelector('#aribMaximum').value);c.ChannelMappings=mappings;Dashboard.processPluginConfigurationUpdateResult(await ApiClient.updatePluginConfiguration(aribId,c));
+ }catch(error){Dashboard.alert(error.message);}finally{Dashboard.hideLoadingMsg();}
+});
+</script></div></body></html>

@@ -1,0 +1,2 @@
+# Unified diff の空行コンテキスト（先頭スペース1文字）を保持します。
+patches/*.patch -whitespace
