@@ -1,5 +1,7 @@
 # ARIB Subtitles for Jellyfin
 
+[日本語](README.md) | [简体中文](README.zh-CN.md) | [English](README.en.md)
+
 日本のデジタル放送に含まれる **ARIB STD-B24 字幕**を、Jellyfin のライブ TV と録画で利用するための実験的なプラグインです。
 
 - **ライブ TV**：ARIB 字幕を DVB ビットマップ字幕へ変換し、Jellyfin の字幕メニューから選択できます。
